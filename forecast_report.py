@@ -13,7 +13,6 @@
 import base64
 import inspect
 import json
-import os
 from datetime import datetime
 from pathlib import Path
 
@@ -102,9 +101,10 @@ def build_report_html(for_approval_path, summary, details, title, year=None):
     return template.replace(RUN_DATA_MARK, '<script type="application/json" id="runData">{}</script>'.format(data))
 
 
-def create_forecast_report(for_approval_path, summary, details, report_path, year=None, open_report=True):
+def create_forecast_report(for_approval_path, summary, details, report_path, year=None):
     """
-    יוצר את דוח ה-HTML של התחזית, מעביר ל-OLD דוח קודם של אותה תחזית ואותה שנה, ופותח את החדש בדפדפן.
+    יוצר את דוח ה-HTML של התחזית, ומעביר ל-OLD דוח קודם של אותה תחזית ואותה שנה.
+    הדוח נשמר בלי להיפתח ובלי הדפסה.
     תקלה ביצירת הדוח מודפסת ולא עוצרת את main, כדי ש-raise_if_errors תמיד ירוץ.
 
     Args:
@@ -112,7 +112,6 @@ def create_forecast_report(for_approval_path, summary, details, report_path, yea
         summary, details: מה שהחזירה run_all_checks
         report_path: הנתיב של הדוח החדש, בפורמט <תאריך>_<שם>.html
         year: שנת היעד של התחזית
-        open_report: לפתוח את הדוח בדפדפן בסיום (רק ב-Windows)
 
     Returns:
         הנתיב של הדוח, או None אם הוא לא נוצר
@@ -134,11 +133,4 @@ def create_forecast_report(for_approval_path, summary, details, report_path, yea
     except Exception as e:
         print('[WARNING] דוח התחזית לא נוצר: {!r}'.format(e))
         return None
-
-    print('דוח התחזית נשמר: {}'.format(report_path))
-    if open_report and hasattr(os, 'startfile'):
-        try:
-            os.startfile(report_path)
-        except OSError as e:
-            print('[WARNING] הדוח נשמר אבל לא נפתח אוטומטית: {!r}'.format(e))
     return report_path
